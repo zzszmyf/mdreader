@@ -1,0 +1,77 @@
+#!/bin/sh
+set -eu
+
+usage() {
+  cat <<'EOF'
+Usage: mdreader [path]
+
+Open a Markdown folder in MDReader.
+
+  mdreader                 open the current directory
+  mdreader .               open the current directory
+  mdreader ~/notes         open a folder
+  mdreader notes/today.md  open a file's folder and select the file
+
+Environment:
+  MDREADER_APP   path to MDReader.app (auto-detected when omitted)
+
+Use "make install-cli" to install this command as ~/.local/bin/mdreader.
+EOF
+}
+
+case "${1:-}" in
+  -h|--help)
+    usage
+    exit 0
+    ;;
+  --version)
+    echo "mdreader 0.1.0"
+    exit 0
+    ;;
+esac
+
+if [ "$#" -gt 1 ]; then
+  usage >&2
+  exit 2
+fi
+
+target=${1:-.}
+if [ ! -e "$target" ]; then
+  echo "mdreader: no such file or directory: $target" >&2
+  exit 1
+fi
+
+# Pass an absolute path to the app. Relative paths would be resolved against
+# the app's working directory, not the terminal's.
+if [ -d "$target" ]; then
+  absolute=$(CDPATH= cd "$target" && pwd -P)
+else
+  directory=$(CDPATH= cd "$(dirname "$target")" && pwd -P)
+  absolute="$directory/$(basename "$target")"
+fi
+
+app=${MDREADER_APP:-}
+if [ -z "$app" ]; then
+  script_directory=$(CDPATH= cd "$(dirname "$0")" && pwd -P)
+  for candidate in \
+    "$script_directory/../MDReader.app" \
+    "/Applications/MDReader.app" \
+    "$HOME/Applications/MDReader.app"
+  do
+    if [ -d "$candidate" ]; then
+      app=$candidate
+      break
+    fi
+  done
+fi
+
+if [ -z "$app" ] || [ ! -d "$app" ]; then
+  echo "mdreader: MDReader.app not found." >&2
+  echo "Build it with 'make app', install with 'make install-cli', or set MDREADER_APP." >&2
+  exit 1
+fi
+
+if ! open -n "$app" --args "$absolute"; then
+  echo "mdreader: failed to launch $app" >&2
+  exit 1
+fi

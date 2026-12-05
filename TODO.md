@@ -15,6 +15,7 @@ runtime should be opt-in and off by default.
 - [x] Remote images blocked by default (links / offline placeholders)
 - [x] Chunked, lazy rendering for large documents
 - [x] Recent folder/file persistence and command-line folder opening
+- [x] `mdreader [path]` terminal launcher and `make install-cli`
 - [x] Core unit tests for scanning, chunking, preprocessing, and images
 - [x] App icon and ad-hoc-signed app bundle
 
@@ -59,6 +60,8 @@ runtime should be opt-in and off by default.
 ## P2 — App polish
 
 - [ ] Tabs for multiple open documents.
+- [ ] Single-instance handoff via an `mdreader://` URL scheme so repeated CLI calls
+  reuse the running app instead of opening a new instance.
 - [ ] Persist expanded folders and per-document scroll position.
 - [ ] Multi-window support and "Open in New Window".
 - [ ] Recent folders menu and folder bookmarks.

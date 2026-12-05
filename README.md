@@ -35,10 +35,22 @@ make run
 To open a folder directly from the terminal:
 
 ```sh
-make run-folder FOLDER=/path/to/your/docs
-# or
-open -n MDReader.app --args /path/to/your/docs
+./bin/mdreader                 # current directory
+./bin/mdreader ~/notes         # a folder
+./bin/mdreader notes/today.md  # a file's folder, with the file selected
 ```
+
+Install the command into `~/.local/bin` so it works from anywhere:
+
+```sh
+make install-cli
+# make sure ~/.local/bin is on PATH
+mdreader
+```
+
+`make install-cli` pins the installed wrapper to this checkout's
+`MDReader.app`; rerun it if you move the project. Uninstall with
+`make uninstall-cli`.
 
 The last opened folder and file are remembered in `UserDefaults`.
 
@@ -60,6 +72,7 @@ See [TODO.md](TODO.md) for the prioritized backlog and known follow-up work.
 ```
 Sources/MDReaderCore/   Foundation-only scanning/chunking/preprocessing
 Sources/MDReader/       SwiftUI app, model, and native image renderer
+bin/mdreader            terminal launcher
 Tests/                  Core unit tests
 Support/Info.plist      App bundle metadata
 ```

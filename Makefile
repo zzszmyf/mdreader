@@ -1,8 +1,9 @@
 APP_NAME := MDReader
 APP := $(APP_NAME).app
 BIN_DIR := $(shell swift build -c release --show-bin-path 2>/dev/null)
+PREFIX ?= $(HOME)/.local/bin
 
-.PHONY: build app run test clean
+.PHONY: build app run test install-cli uninstall-cli clean
 
 build:
 	swift build -c release
@@ -27,6 +28,21 @@ run-folder: app
 
 test:
 	swift test
+
+install-cli: app
+	install -d "$(PREFIX)"
+	@printf '%s\n' \
+		'#!/bin/sh' \
+		'MDREADER_APP="$(CURDIR)/$(APP)"' \
+		'export MDREADER_APP' \
+		'exec "$(CURDIR)/bin/mdreader" "$$@"' \
+		> "$(PREFIX)/mdreader"
+	@chmod 755 "$(PREFIX)/mdreader"
+	@echo "Installed $(PREFIX)/mdreader"
+	@case ":$$PATH:" in *":$(PREFIX):"*) ;; *) echo "Note: add $(PREFIX) to PATH to run 'mdreader' from anywhere.";; esac
+
+uninstall-cli:
+	rm -f "$(PREFIX)/mdreader"
 
 clean:
 	swift package clean
